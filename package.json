@@ -6,10 +6,11 @@
   "scripts": {
     "test": "node scripts/run-tests.js",
     "count-loc": "node scripts/count-loc.js",
+    "start": "node scripts/serve.js",
     "build": "tsc"
   },
   "author": "DevOps Team",
-  "license": "MIT",
+  "license": "Proprietary",
   "dependencies": {
     "express": "^4.18.2",
     "jsonwebtoken": "^9.0.0"
