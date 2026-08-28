@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevPulse - Enterprise DevOps Dashboard</title>
+    <link rel="stylesheet" href="../styles/dashboard.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="navbar">
+            <div class="logo">⚡ DevPulse Platform</div>
+            <nav class="nav-links">
+                <a href="#pipelines" class="active">Pipelines</a>
+                <a href="#metrics">Cluster Metrics</a>
+                <a href="#iac">IaC Guardrails</a>
+                <a href="#secrets">Vault KMS</a>
+            </nav>
+        </header>
+        <main class="main-content">
+            <section class="metrics-summary">
+                <div class="metric-card">
+                    <h3>Active Pipelines</h3>
+                    <p class="value">42</p>
+                </div>
+                <div class="metric-card">
+                    <h3>CPU Usage</h3>
+                    <p class="value">24.8%</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Secret Rotations</h3>
+                    <p class="value">1,280</p>
+                </div>
+                <div class="metric-card">
+                    <h3>K8s Pods</h3>
+                    <p class="value">156 / 160</p>
+                </div>
+            </section>
+            <section class="dashboard-grid">
+                <div class="card wide">
+                    <h2>Live Pipeline Execution Graph</h2>
+                    <div id="pipeline-visualizer"></div>
+                </div>
+                <div class="card">
+                    <h2>Log Stream Aggregator</h2>
+                    <div id="log-viewer"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../app.js"></script>
+</body>
+</html>
