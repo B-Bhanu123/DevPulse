@@ -1,6 +1,6 @@
 /**
  * DevPulse Dashboard UI Interactive Application Engine
- * Handles Navigation, Real-time Metrics, Pipeline Simulation, Secret Rotation, Log Streamer, and Toast Alerts
+ * Handles Navigation, Real-time Metrics, Pipeline Simulation, Secret Rotation, Log Streamer, Modal Popup, and Toast Alerts
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 appendLog('INFO', ' Pipeline #PR-9043 completed successfully in 5.2s!');
                 showToast(' Pipeline Run Completed Successfully!', 'success');
 
-                // Add to table
+                // Add to table with interactive View button
                 const newRow = document.createElement('tr');
                 newRow.innerHTML = `
                     <td><code>#PR-9043</code></td>
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td><span class="status-pill success">SUCCESS</span></td>
                     <td>5.2s</td>
                     <td>DevOps Admin</td>
-                    <td><button class="btn btn-xs btn-action btn-view-run" data-run="PR-9043">View</button></td>
+                    <td><button class="btn btn-xs btn-primary btn-view-run" data-run="PR-9043"><i class="fa-solid fa-eye"></i> View</button></td>
                 `;
                 tablePipelineRuns.insertBefore(newRow, tablePipelineRuns.firstChild);
 
@@ -179,7 +179,207 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ----------------------------------------------------
-    // 3. Interactive Metrics Refresh & Auto Updater ("Refresh Metrics" Button)
+    // 3. WORKFLOW RUN DETAILS MODAL HANDLER ("View" Button Click)
+    // ----------------------------------------------------
+    const modalOverlay = document.getElementById('modal-workflow-details');
+    const modalRunTitle = document.getElementById('modal-run-title');
+    const modalRunId = document.getElementById('modal-run-id');
+    const modalName = document.getElementById('modal-name');
+    const modalBranch = document.getElementById('modal-branch');
+    const modalStatus = document.getElementById('modal-status');
+    const modalDuration = document.getElementById('modal-duration');
+    const modalTrigger = document.getElementById('modal-trigger');
+    const modalNode = document.getElementById('modal-node');
+    const modalStepsContainer = document.getElementById('modal-steps-container');
+    const modalLogsContainer = document.getElementById('modal-logs-container');
+
+    const btnCloseModal = document.getElementById('btn-close-modal');
+    const btnCloseModalFooter = document.getElementById('btn-close-modal-footer');
+
+    // Workflow dataset for modal popups
+    const workflowDataset = {
+        'PR-9043': {
+            runId: '#PR-9043',
+            name: 'on-demand-trigger-run',
+            branch: 'main (a7b4974)',
+            status: 'SUCCESS',
+            duration: '5.2s',
+            trigger: 'DevOps Admin',
+            node: 'us-east-node-01',
+            steps: [
+                { name: '1. build_container_artifact', desc: 'Docker image compiled cleanly (v1.0.43)', time: '1.2s' },
+                { name: '2. execute_unit_test_suite', desc: 'Passed 7 test suites across all modules', time: '1.6s' },
+                { name: '3. ast_security_policy_scan', desc: 'No vulnerabilities or drift detected', time: '1.1s' },
+                { name: '4. k8s_pod_deployment', desc: 'Applied 160 pod updates seamlessly', time: '1.3s' }
+            ],
+            logs: [
+                '[INFO] Triggering workflow #PR-9043 on-demand...',
+                '[INFO] Compiling TypeScript source files into dist/ bundle...',
+                '[INFO] Running test runner: 7/7 test suites PASSED.',
+                '[INFO] Deployment verified on cluster master us-east-node-01.'
+            ]
+        },
+        'PR-9042': {
+            runId: '#PR-9042',
+            name: 'production-deploy-main',
+            branch: 'main (1210e62)',
+            status: 'SUCCESS',
+            duration: '38.2s',
+            trigger: 'github-actions[bot]',
+            node: 'us-east-node-01',
+            steps: [
+                { name: '1. build_docker_image', desc: 'Compiled Docker production bundle with tag v1.0.42', time: '12.4s' },
+                { name: '2. run_jest_unit_tests', desc: 'Executed 7 test suites across pipeline, secrets, IaC, and API', time: '14.1s' },
+                { name: '3. security_sast_scan', desc: 'Scanned AST code for vulnerability compliance', time: '6.2s' },
+                { name: '4. k8s_deploy_production', desc: 'Applied deployment manifests to Kubernetes node pool us-east-node-01', time: '5.5s' }
+            ],
+            logs: [
+                '[INFO] Starting Workflow Run #PR-9042...',
+                '[INFO] Pulling base image node:18-alpine...',
+                '[INFO] Running test runner: 7/7 suites PASSED (100%).',
+                '[INFO] Kubernetes ingress updated. Workflow run #PR-9042 completed cleanly.'
+            ]
+        },
+        'PR-9041': {
+            runId: '#PR-9041',
+            name: 'staging-integration-test',
+            branch: 'feature/auth',
+            status: 'SUCCESS',
+            duration: '44.1s',
+            trigger: 'developer@devpulse.io',
+            node: 'us-east-node-02',
+            steps: [
+                { name: '1. checkout_codebase', desc: 'Checked out branch feature/auth', time: '4.1s' },
+                { name: '2. build_staging_bundle', desc: 'Compiled staging artifacts with JWT middleware', time: '18.2s' },
+                { name: '3. integration_test_suite', desc: 'Executed API & Vault secret authentication tests', time: '15.6s' },
+                { name: '4. staging_cluster_sync', desc: 'Deployed to staging node pool us-east-node-02', time: '6.2s' }
+            ],
+            logs: [
+                '[INFO] Starting Staging Integration Pipeline #PR-9041...',
+                '[INFO] Checking out branch feature/auth...',
+                '[INFO] Integration tests passed 100%. Staging environment updated.'
+            ]
+        },
+        'PR-9040': {
+            runId: '#PR-9040',
+            name: 'security-audit-scan',
+            branch: 'main',
+            status: 'SUCCESS',
+            duration: '18.5s',
+            trigger: 'scheduled-cron',
+            node: 'us-east-node-03',
+            steps: [
+                { name: '1. iac_ast_parse', desc: 'Parsed HCL and Kubernetes manifest trees', time: '5.2s' },
+                { name: '2. static_analysis_scan', desc: 'Evaluated S3, Ingress, and SecurityContext guardrails', time: '8.1s' },
+                { name: '3. kms_vault_audit', desc: 'Audited AES-256 secret key rotation schedule', time: '5.2s' }
+            ],
+            logs: [
+                '[INFO] Running scheduled security compliance audit #PR-9040...',
+                '[INFO] 3/3 IaC security guardrails PASSED cleanly.',
+                '[INFO] Security audit completed with 0 warnings.'
+            ]
+        }
+    };
+
+    // Event Listener for "View" Buttons
+    document.addEventListener('click', (e) => {
+        const viewBtn = e.target.closest('.btn-view-run');
+        if (viewBtn) {
+            const runId = viewBtn.getAttribute('data-run');
+            openWorkflowModal(runId);
+        }
+    });
+
+    function openWorkflowModal(runId) {
+        const data = workflowDataset[runId] || {
+            runId: `#${runId}`,
+            name: 'devpulse-pipeline-run',
+            branch: 'main',
+            status: 'SUCCESS',
+            duration: '22.0s',
+            trigger: 'DevOps Admin',
+            node: 'us-east-node-01',
+            steps: [
+                { name: '1. step_execution', desc: 'Pipeline step processed successfully', time: '10.0s' }
+            ],
+            logs: [
+                `[INFO] Workflow run #${runId} execution completed.`
+            ]
+        };
+
+        if (modalRunTitle) modalRunTitle.textContent = `Workflow Details: ${data.name}`;
+        if (modalRunId) modalRunId.textContent = data.runId;
+        if (modalName) modalName.textContent = data.name;
+        if (modalBranch) modalBranch.textContent = data.branch;
+        if (modalStatus) {
+            modalStatus.textContent = data.status;
+            modalStatus.className = `status-pill ${data.status.toLowerCase()}`;
+        }
+        if (modalDuration) modalDuration.textContent = data.duration;
+        if (modalTrigger) modalTrigger.textContent = data.trigger;
+        if (modalNode) modalNode.textContent = data.node;
+
+        // Render Steps List
+        if (modalStepsContainer) {
+            modalStepsContainer.innerHTML = '';
+            data.steps.forEach(step => {
+                const stepEl = document.createElement('div');
+                stepEl.className = 'step-item passed';
+                stepEl.innerHTML = `
+                    <div class="step-icon"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="step-details">
+                        <strong>${step.name}</strong>
+                        <p>${step.desc}</p>
+                    </div>
+                    <span class="step-time">${step.time}</span>
+                `;
+                modalStepsContainer.appendChild(stepEl);
+            });
+        }
+
+        // Render Console Logs
+        if (modalLogsContainer) {
+            modalLogsContainer.innerHTML = '';
+            data.logs.forEach(log => {
+                const logEl = document.createElement('div');
+                logEl.className = 'log-line info';
+                logEl.textContent = log;
+                modalLogsContainer.appendChild(logEl);
+            });
+        }
+
+        // Show Modal
+        if (modalOverlay) {
+            modalOverlay.style.display = 'flex';
+            showToast(`Opened workflow details for ${data.runId}`, 'info');
+        }
+    }
+
+    function closeModal() {
+        if (modalOverlay) {
+            modalOverlay.style.display = 'none';
+        }
+    }
+
+    if (btnCloseModal) btnCloseModal.addEventListener('click', closeModal);
+    if (btnCloseModalFooter) btnCloseModalFooter.addEventListener('click', closeModal);
+
+    // Close on backdrop click
+    if (modalOverlay) {
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+    }
+
+    // Close on Escape key press
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalOverlay && modalOverlay.style.display === 'flex') {
+            closeModal();
+        }
+    });
+
+    // ----------------------------------------------------
+    // 4. Interactive Metrics Refresh & Auto Updater ("Refresh Metrics" Button)
     // ----------------------------------------------------
     const btnRefreshData = document.getElementById('btn-refresh-data');
     const cpuValue = document.getElementById('cpu-value');
@@ -214,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateMetricsData, 10000);
 
     // ----------------------------------------------------
-    // 4. Interactive Secret Rotation ("Rotate Master Encryption Key" Button)
+    // 5. Interactive Secret Rotation ("Rotate Master Encryption Key" Button)
     // ----------------------------------------------------
     const btnRotateKms = document.getElementById('btn-rotate-kms');
     if (btnRotateKms) {
@@ -252,7 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ----------------------------------------------------
-    // 5. Interactive IaC Policy Scan ("Run Policy Scan" Button)
+    // 6. Interactive IaC Policy Scan ("Run Policy Scan" Button)
     // ----------------------------------------------------
     const btnRunIacScan = document.getElementById('btn-run-iac-scan');
     if (btnRunIacScan) {
@@ -271,7 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ----------------------------------------------------
-    // 6. Terminal Log Filter & Clear Buttons
+    // 7. Terminal Log Filter & Clear Buttons
     // ----------------------------------------------------
     const terminalOutput = document.getElementById('terminal-output');
     const btnClearTerminal = document.getElementById('btn-clear-terminal');
@@ -321,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ----------------------------------------------------
-    // 7. Toast Notification Engine
+    // 8. Toast Notification Engine
     // ----------------------------------------------------
     const toastContainer = document.getElementById('toast-container');
 

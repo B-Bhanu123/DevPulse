@@ -185,7 +185,7 @@
                                         <td><span class="status-pill success">SUCCESS</span></td>
                                         <td>38.2s</td>
                                         <td>github-actions[bot]</td>
-                                        <td><button class="btn btn-xs btn-action btn-view-run" data-run="PR-9042">View</button></td>
+                                        <td><button class="btn btn-xs btn-primary btn-view-run" data-run="PR-9042"><i class="fa-solid fa-eye"></i> View</button></td>
                                     </tr>
                                     <tr>
                                         <td><code>#PR-9041</code></td>
@@ -194,7 +194,7 @@
                                         <td><span class="status-pill success">SUCCESS</span></td>
                                         <td>44.1s</td>
                                         <td>developer@devpulse.io</td>
-                                        <td><button class="btn btn-xs btn-action btn-view-run" data-run="PR-9041">View</button></td>
+                                        <td><button class="btn btn-xs btn-primary btn-view-run" data-run="PR-9041"><i class="fa-solid fa-eye"></i> View</button></td>
                                     </tr>
                                     <tr>
                                         <td><code>#PR-9040</code></td>
@@ -203,7 +203,7 @@
                                         <td><span class="status-pill success">SUCCESS</span></td>
                                         <td>18.5s</td>
                                         <td>scheduled-cron</td>
-                                        <td><button class="btn btn-xs btn-action btn-view-run" data-run="PR-9040">View</button></td>
+                                        <td><button class="btn btn-xs btn-primary btn-view-run" data-run="PR-9040"><i class="fa-solid fa-eye"></i> View</button></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -411,6 +411,106 @@
                 </section>
             </div>
         </main>
+    </div>
+
+    <!-- WORKFLOW RUN DETAILS MODAL POPUP -->
+    <div class="modal-overlay" id="modal-workflow-details" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon"><i class="fa-solid fa-diagram-project"></i></span>
+                    <div>
+                        <h2 id="modal-run-title">Workflow Run Details</h2>
+                        <p class="modal-subtitle" id="modal-run-id">#PR-9042</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Meta Info Grid -->
+                <div class="modal-meta-grid">
+                    <div class="meta-item">
+                        <span class="meta-label">Workflow Name</span>
+                        <strong class="meta-value" id="modal-name">production-deploy-main</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Branch / Commit</span>
+                        <span class="tag" id="modal-branch">main (a7b4974)</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Execution Status</span>
+                        <span class="status-pill success" id="modal-status">SUCCESS</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Duration</span>
+                        <strong class="meta-value" id="modal-duration">38.2s</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Triggered By</span>
+                        <span class="meta-value" id="modal-trigger">github-actions[bot]</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Worker Node</span>
+                        <span class="meta-value" id="modal-node">us-east-node-01</span>
+                    </div>
+                </div>
+
+                <!-- Execution Step Breakdown -->
+                <div class="modal-section-title">
+                    <i class="fa-solid fa-list-check"></i> Executed Pipeline Steps
+                </div>
+                <div class="modal-steps-list" id="modal-steps-container">
+                    <div class="step-item passed">
+                        <div class="step-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="step-details">
+                            <strong>Step 1: build_docker_image</strong>
+                            <p>Container build compiled successfully with tag <code>v1.0.42</code></p>
+                        </div>
+                        <span class="step-time">12.4s</span>
+                    </div>
+                    <div class="step-item passed">
+                        <div class="step-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="step-details">
+                            <strong>Step 2: run_jest_unit_tests</strong>
+                            <p>Executed 7 test suites across pipeline, secrets, IaC, and API modules</p>
+                        </div>
+                        <span class="step-time">14.1s</span>
+                    </div>
+                    <div class="step-item passed">
+                        <div class="step-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="step-details">
+                            <strong>Step 3: security_sast_scan</strong>
+                            <p>Scanned AST code for vulnerability compliance - 0 vulnerabilities found</p>
+                        </div>
+                        <span class="step-time">6.2s</span>
+                    </div>
+                    <div class="step-item passed">
+                        <div class="step-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="step-details">
+                            <strong>Step 4: k8s_deploy_production</strong>
+                            <p>Applied deployment manifests to Kubernetes node pool us-east-node-01</p>
+                        </div>
+                        <span class="step-time">5.5s</span>
+                    </div>
+                </div>
+
+                <!-- Execution Terminal Logs Snippet -->
+                <div class="modal-section-title">
+                    <i class="fa-solid fa-terminal"></i> Step Execution Output Console
+                </div>
+                <div class="modal-log-console" id="modal-logs-container">
+                    <div class="log-line info">[10:42:00] [INFO] Starting Workflow Run #PR-9042...</div>
+                    <div class="log-line info">[10:42:05] [INFO] Pulling base image node:18-alpine...</div>
+                    <div class="log-line info">[10:42:15] [INFO] Running test runner: 7/7 suites PASSED (100%).</div>
+                    <div class="log-line info">[10:42:25] [INFO] Kubernetes ingress updated. Workflow run #PR-9042 completed cleanly.</div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-close-modal-footer">Close</button>
+            </div>
+        </div>
     </div>
 
     <!-- Toast Notification Container -->
